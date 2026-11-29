@@ -3,9 +3,9 @@
 @theme {
   --color-cream: #FAF5EC;
   --color-ink: #2B1E16;
-  --color-terra: #C8553D;
+  --color-terra: #B24A33;
+  --color-terra-deep: #9E3B27; /* للنصوص الصغيرة على خلفية sand */
   --color-sand: #E9D8BF;
-  --color-terra-deep: #9E3B27;
 }
 @theme inline {
   --font-display: var(--f-display);
@@ -15,6 +15,11 @@
 }
 html[lang="ar"] { --f-display: var(--font-rakkas), serif; --f-note: var(--font-aref), serif; --f-body: var(--font-messiri), sans-serif; }
 html[lang="en"] { --f-display: var(--font-fraunces), serif; --f-note: var(--font-fraunces), serif; --f-body: var(--font-bricolage), sans-serif; }
+
+/* تباين النصوص الصغيرة: بدل ما نلف على كل الملفات، النص الباهت (65%) بيتقوّى هنا مرة واحدة */
+.text-ink\/65 { color: color-mix(in oklab, var(--color-ink) 80%, transparent); }
+.text-ink\/60 { color: color-mix(in oklab, var(--color-ink) 80%, transparent); }
+.text-ink\/50 { color: color-mix(in oklab, var(--color-ink) 70%, transparent); }
 
 /* Lenis (smooth scroll) */
 html.lenis, html.lenis body { height: auto; }

@@ -3,7 +3,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const config: NextConfig = {
   reactCompiler: true,
-  images: { remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }] },
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    formats: ["image/webp"],
+    deviceSizes: [360, 480, 640, 828, 1080, 1200],
+    imageSizes: [32, 64, 128, 192, 256, 384],
+  },
   async headers() {
     return [{
       source: "/(.*)",

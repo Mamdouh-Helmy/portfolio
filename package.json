@@ -8,6 +8,12 @@
     "hash": "node scripts/hash.mjs",
     "seed": "node --env-file=.env.local scripts/seed.mjs"
   },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
   "dependencies": {
     "@phosphor-icons/react": "^2",
     "@tanstack/react-query": "^5",
