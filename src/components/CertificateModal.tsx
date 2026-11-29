@@ -49,53 +49,122 @@ export function CertificateModal({ issuer, title, sub, year, verified, preview, 
     };
   }, [lenis, close, pages.length]);
 
-  const pagerBtn = "grid size-9 place-items-center rounded-full border border-ink/40 font-mono text-sm transition-colors hover:border-terra hover:text-terra disabled:pointer-events-none disabled:opacity-30";
+  const pagerBtn =
+    "grid size-9 place-items-center rounded-full border border-ink/40 font-mono text-sm transition-colors hover:border-terra hover:text-terra disabled:pointer-events-none disabled:opacity-30";
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] grid place-items-center p-3 sm:p-6">
-      <button type="button" aria-label={labels.close} onClick={close} className={`absolute inset-0 cursor-default bg-ink/70 ${closing ? "modal-fade-out" : "modal-fade-in"}`} />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-[100] grid grid-cols-[minmax(0,1fr)] place-items-center p-2 sm:p-6"
+    >
+      <button
+        type="button"
+        aria-label={labels.close}
+        onClick={close}
+        className={`absolute inset-0 cursor-default bg-ink/70 ${closing ? "modal-fade-out" : "modal-fade-in"}`}
+      />
 
       <div
         data-lenis-prevent
-        className={`relative w-full rounded-2xl border border-ink/30 bg-sand p-2.5 text-ink sm:p-3 ${preview ? "max-w-3xl" : "max-h-[92dvh] max-w-lg overflow-y-auto sm:max-h-[88dvh]"} ${closing ? "modal-pop-out" : "modal-pop-in"}`}
+        className={`relative w-full min-w-0 rounded-2xl border border-ink/30 bg-sand text-ink ${
+          preview
+            ? "max-w-3xl p-1.5 sm:p-3"
+            : "max-h-[92dvh] max-w-lg overflow-y-auto p-2.5 sm:max-h-[88dvh] sm:p-3"
+        } ${closing ? "modal-pop-out" : "modal-pop-in"}`}
       >
         {preview ? (
-          <div className="rounded-xl border-2 border-dashed border-ink/35 px-3 py-3 sm:px-5">
-            <div className="flex items-center justify-between gap-4">
-              <p className="rise min-w-0 truncate font-mono text-[11px] uppercase tracking-[.2em] text-ink/65 sm:text-xs" style={d(150)} dir="ltr">
+          <div className="rounded-xl border-2 border-dashed border-ink/35 px-2 py-2.5 sm:px-5 sm:py-3">
+            <div className="flex items-center justify-between gap-3 px-1">
+              <p
+                className="rise min-w-0 truncate font-mono text-[10px] uppercase tracking-[.16em] text-ink/65 sm:text-xs"
+                style={d(150)}
+                dir="ltr"
+              >
                 {labels.issuedBy} · {issuer}
               </p>
-              <button type="button" onClick={close} className="shrink-0 font-mono text-xs text-ink/65 transition-colors hover:text-terra" dir="ltr">
+              <button
+                type="button"
+                onClick={close}
+                className="shrink-0 font-mono text-xs text-ink/65 transition-colors hover:text-terra"
+                dir="ltr"
+              >
                 ✕ {labels.close}
               </button>
             </div>
 
             <h3 className="sr-only">{title}</h3>
-            <div className="rise mt-3" style={d(230)}>{pages[page]}</div>
 
-            <div className="rise mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-ink/30 pt-3" style={d(420)}>
+            {/* الورقة بتتحجّم على المتاح: الأصغر بين العرض والارتفاع ÷ 1.414، فمفيش سكرول على أي مقاس.
+                لو الفوتر اتزق لتحت زوّد 15rem، ولو فيه فراغ زيادة قلّلها */}
+            <div
+              dir="ltr"
+              className="rise mt-3 [--paper-w:min(100%,calc((100dvh-15rem)/1.414))]"
+              style={d(230)}
+            >
+              {pages[page]}
+            </div>
+
+            <div
+              className="rise mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-dashed border-ink/30 pt-3"
+              style={d(420)}
+            >
               <div className="flex items-center gap-3">
-                {verified && <span className="-rotate-3 border-2 border-terra bg-cream px-3 py-0.5 font-note text-base font-bold text-terra">{labels.verified}</span>}
+                {verified && (
+                  <span className="-rotate-3 border-2 border-terra bg-cream px-3 py-0.5 font-note text-base font-bold text-terra">
+                    {labels.verified}
+                  </span>
+                )}
               </div>
 
+              <span className="font-display text-3xl leading-none text-terra sm:order-last sm:text-4xl" dir="ltr">
+                {year}
+              </span>
+
               {multi && (
-                <div className="flex items-center gap-2" dir="ltr">
-                  <button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => setPage(page - 1)} className={pagerBtn}>←</button>
-                  <span className="min-w-12 text-center font-mono text-sm" aria-live="polite">{page + 1} / {pages.length}</span>
-                  <button type="button" aria-label="Next page" disabled={page === pages.length - 1} onClick={() => setPage(page + 1)} className={pagerBtn}>→</button>
+                <div className="order-last flex w-full items-center justify-center gap-2 sm:order-none sm:w-auto" dir="ltr">
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    disabled={page === 0}
+                    onClick={() => setPage(page - 1)}
+                    className={pagerBtn}
+                  >
+                    ←
+                  </button>
+                  <span className="min-w-12 text-center font-mono text-sm" aria-live="polite">
+                    {page + 1} / {pages.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    disabled={page === pages.length - 1}
+                    onClick={() => setPage(page + 1)}
+                    className={pagerBtn}
+                  >
+                    →
+                  </button>
                 </div>
               )}
-
-              <span className="font-display text-3xl leading-none text-terra sm:text-4xl" dir="ltr">{year}</span>
             </div>
           </div>
         ) : (
           <div className="relative rounded-xl border-2 border-dashed border-ink/35 px-5 pt-7 pb-6 sm:px-10 sm:pt-8 sm:pb-7">
             <div className="flex items-start justify-between gap-4">
-              <p className="rise min-w-0 font-mono text-[11px] uppercase tracking-[.2em] text-ink/65 sm:text-xs" style={d(150)} dir="ltr">
+              <p
+                className="rise min-w-0 font-mono text-[11px] uppercase tracking-[.2em] text-ink/65 sm:text-xs"
+                style={d(150)}
+                dir="ltr"
+              >
                 {labels.issuedBy} · {issuer}
               </p>
-              <button type="button" onClick={close} className="shrink-0 font-mono text-xs text-ink/65 transition-colors hover:text-terra" dir="ltr">
+              <button
+                type="button"
+                onClick={close}
+                className="shrink-0 font-mono text-xs text-ink/65 transition-colors hover:text-terra"
+                dir="ltr"
+              >
                 ✕ {labels.close}
               </button>
             </div>
@@ -106,12 +175,26 @@ export function CertificateModal({ issuer, title, sub, year, verified, preview, 
               </span>
             )}
 
-            <h3 className="rise mt-16 max-w-[90%] font-display text-3xl leading-tight sm:mt-12 sm:max-w-[85%] sm:text-5xl" style={d(230)}>{title}</h3>
-            {sub && <p className="rise mt-3 font-display text-base italic text-ink/65" style={d(300)} dir="ltr">{sub}</p>}
+            <h3
+              className="rise mt-16 max-w-[90%] font-display text-3xl leading-tight sm:mt-12 sm:max-w-[85%] sm:text-5xl"
+              style={d(230)}
+            >
+              {title}
+            </h3>
+            {sub && (
+              <p className="rise mt-3 font-display text-base italic text-ink/65" style={d(300)} dir="ltr">
+                {sub}
+              </p>
+            )}
             <span className="squiggle rise mt-5 block w-28" style={d(360)} />
 
-            <div className="rise mt-8 flex flex-wrap items-end justify-end gap-4 border-t border-dashed border-ink/30 pt-5 sm:mt-10" style={d(420)}>
-              <span className="font-display text-4xl leading-none text-terra sm:text-5xl" dir="ltr">{year}</span>
+            <div
+              className="rise mt-8 flex flex-wrap items-end justify-end gap-4 border-t border-dashed border-ink/30 pt-5 sm:mt-10"
+              style={d(420)}
+            >
+              <span className="font-display text-4xl leading-none text-terra sm:text-5xl" dir="ltr">
+                {year}
+              </span>
             </div>
           </div>
         )}

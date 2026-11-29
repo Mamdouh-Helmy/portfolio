@@ -3,13 +3,16 @@ import type { CSSProperties, ReactNode } from "react";
 export const serif: CSSProperties = { fontFamily: "Georgia, 'Times New Roman', serif" };
 
 /**
- * ورقة A4 بتتحجّم على ارتفاع الشاشة عشان المودال ميبقاش فيه سكرول.
- * 14rem = المساحة اللي بياخدها الهيدر والفوتر بتوع المودال.
+ * ورقة A4. العرض الافتراضي بيتحسب من ارتفاع الشاشة عشان المودال ميبقاش فيه سكرول،
+ * ولو المودال حدد --paper-w (على الفون) بياخده بدل كده.
  * الـ @container بيخلي وحدات cqw تتحسب على عرض الورقة نفسها.
  */
 export function Paper({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div className="@container mx-auto" style={{ width: "min(100%, calc((100dvh - 14rem) / 1.414))" }}>
+    <div
+      className="@container"
+      style={{ width: "var(--paper-w, min(100%, calc((100dvh - 14rem) / 1.414)))", marginInline: "auto" }}
+    >
       <div
         role="img"
         aria-label={label}
