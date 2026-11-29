@@ -15,17 +15,17 @@ export function Stats() {
   ];
 
   return (
-    <StubChain className="mt-20 md:mt-32">
-      <dl className="mx-auto grid max-w-sm gap-14 md:max-w-none md:grid-cols-3 md:gap-7 lg:gap-12">
+    <StubChain className="mt-20 md:mt-32" links={stats.length - 1}>
+      <ul className="mx-auto grid max-w-sm gap-14 md:max-w-none md:grid-cols-3 md:gap-7 lg:gap-12">
         {stats.map((s, i) => {
           const { lift, ...look } = stubs[i];
           return (
-            <div key={s.l} data-stub className={`cursor-grab touch-pan-y select-none self-start active:cursor-grabbing ${lift}`}>
+            <li key={s.l} data-stub className={`cursor-grab touch-pan-y select-none self-start active:cursor-grabbing ${lift}`}>
               <Stub i={i} {...s} {...look} />
-            </div>
+            </li>
           );
         })}
-      </dl>
+      </ul>
     </StubChain>
   );
 }

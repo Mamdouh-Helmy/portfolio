@@ -16,5 +16,5 @@ export const stepOffset = ["", "lg:mt-14", "lg:mt-3", "lg:mt-16"];
 export const stubs = [
   { tone: "bg-sand text-ink", numCls: "text-terra", pose: "md:-rotate-2", lift: "" },
   { tone: "bg-ink text-cream weave", numCls: "text-sand", pose: "md:rotate-1", lift: "md:mt-8" },
-  { tone: "bg-terra text-cream weave", numCls: "text-ink", pose: "md:-rotate-1", lift: "" },
+  { tone: "bg-terra-deep text-cream weave", numCls: "text-ink", pose: "md:-rotate-1", lift: "" },
 ];

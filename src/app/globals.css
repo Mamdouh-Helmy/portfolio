@@ -5,6 +5,7 @@
   --color-ink: #2B1E16;
   --color-terra: #C8553D;
   --color-sand: #E9D8BF;
+  --color-terra-deep: #9E3B27;
 }
 @theme inline {
   --font-display: var(--f-display);

@@ -3,10 +3,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 type Point = { x: number; y: number };
 
-/* أقل مسافة بين التذكرة وحافة الشاشة وهي بتتسحب */
-const EDGE = 8;
+const EDGE = 8; // أقل مسافة بين التذكرة وحافة الشاشة وهي بتتسحب
+const SETTLE_MS = 900; // أطول انتقال (ارتداد .7s) + هامش
+const BEND = 28;
+const SAG = 22;
+const SIDES = ["left", "right", "top", "bottom"] as const;
+type Side = (typeof SIDES)[number];
 
-/** قراءة الإزاحة الحالية (translate) للعنصر، حتى لو لسه في نص الارتداد */
+/** الإزاحة الحالية (translate) للعنصر، حتى لو لسه في نص الارتداد */
 const currentShift = (el: HTMLElement): Point => {
   const raw = getComputedStyle(el).translate;
   if (!raw || raw === "none") return { x: 0, y: 0 };
@@ -15,7 +19,7 @@ const currentShift = (el: HTMLElement): Point => {
 };
 
 /** خيوط بين التذاكر: من فتحة لفتحة جنب بعض، ومن تحت لفوق لما يبقوا فوق بعض */
-export function StubChain({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function StubChain({ children, className = "", links = 2 }: { children: ReactNode; className?: string; links?: number }) {
   const board = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
 
@@ -23,18 +27,25 @@ export function StubChain({ children, className = "" }: { children: ReactNode; c
     const root = board.current;
     const layer = svg.current;
     if (!root || !layer) return;
-    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-stub]"));
-    const groups = Array.from(layer.querySelectorAll("g"));
 
-    // النقط دي عناصر جوه التذكرة، فبتتحرك وتلف معاها
-    const point = (item: HTMLElement, side: string, origin: DOMRect): Point => {
-      const r = item.querySelector(`[data-pin="${side}"]`)!.getBoundingClientRect();
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-stub]"));
+    // بنجيب العناصر مرة واحدة هنا بدل ما نعمل querySelector في كل frame
+    const pins = items.map(
+      (item) => Object.fromEntries(SIDES.map((s) => [s, item.querySelector(`[data-pin="${s}"]`)!])) as Record<Side, Element>,
+    );
+    const cords = Array.from(layer.querySelectorAll("g")).map((g) => {
+      const [path, start, end] = Array.from(g.children);
+      return { path, start, end };
+    });
+
+    const point = (i: number, side: Side, origin: DOMRect): Point => {
+      const r = pins[i][side].getBoundingClientRect();
       return { x: r.x - origin.x, y: r.y - origin.y };
     };
 
     const draw = () => {
       const origin = root.getBoundingClientRect();
-      groups.forEach((g, i) => {
+      cords.forEach(({ path, start, end }, i) => {
         const a = items[i];
         const b = items[i + 1];
         if (!a || !b) return;
@@ -42,16 +53,17 @@ export function StubChain({ children, className = "" }: { children: ReactNode; c
         const rb = b.getBoundingClientRect();
         const stacked = Math.abs(ra.x - rb.x) < ra.width / 2;
         const forward = rb.x > ra.x;
-        const p = point(a, stacked ? "bottom" : forward ? "right" : "left", origin);
-        const q = point(b, stacked ? "top" : forward ? "left" : "right", origin);
+        const p = point(i, stacked ? "bottom" : forward ? "right" : "left", origin);
+        const q = point(i + 1, stacked ? "top" : forward ? "left" : "right", origin);
         const mx = (p.x + q.x) / 2;
         const my = (p.y + q.y) / 2;
-        const bend = i % 2 ? -28 : 28;
-        const d = stacked
-          ? `M${p.x} ${p.y} Q${mx + bend} ${my} ${q.x} ${q.y}`
-          : `M${p.x} ${p.y} C${mx} ${p.y + 22} ${mx} ${q.y + 22} ${q.x} ${q.y}`;
-        const [path, start, end] = Array.from(g.children);
-        path.setAttribute("d", d);
+        const bend = i % 2 ? -BEND : BEND;
+        path.setAttribute(
+          "d",
+          stacked
+            ? `M${p.x} ${p.y} Q${mx + bend} ${my} ${q.x} ${q.y}`
+            : `M${p.x} ${p.y} C${mx} ${p.y + SAG} ${mx} ${q.y + SAG} ${q.x} ${q.y}`,
+        );
         start.setAttribute("cx", String(p.x));
         start.setAttribute("cy", String(p.y));
         end.setAttribute("cx", String(q.x));
@@ -59,20 +71,29 @@ export function StubChain({ children, className = "" }: { children: ReactNode; c
       });
     };
 
-    // الرسم شغال بس والقسم ظاهر على الشاشة
+    /* الرسم بيشتغل لحد deadline بس. كل حدث حركة بيمدّه، وبعدها الـ loop بيقف لوحده */
+    let alive = true;
     let frame = 0;
-    const loop = () => {
+    let until = 0;
+    const tick = (now: number) => {
       draw();
-      frame = requestAnimationFrame(loop);
+      frame = alive && now < until ? requestAnimationFrame(tick) : 0;
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (entry.isIntersecting) loop();
-    });
-    observer.observe(root);
+    const kick = (ms = SETTLE_MS) => {
+      if (!alive) return;
+      until = Math.max(until, performance.now() + ms);
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
 
-    // سحب التذكرة، ولما تسيبها ترجع بنطة
-    const cleanups = items.map((item) => {
+    kick();
+    const resize = new ResizeObserver(() => kick(100));
+    resize.observe(root);
+    void document.fonts?.ready.then(() => kick(100));
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    items.forEach((item) => {
       let from: Point | null = null;
       let base: Point = { x: 0, y: 0 }; // الإزاحة وقت اللمس
       let rect0: DOMRect | null = null; // مكان التذكرة وقت اللمس
@@ -83,6 +104,7 @@ export function StubChain({ children, className = "" }: { children: ReactNode; c
         base = currentShift(item);
         rect0 = item.getBoundingClientRect();
         item.setPointerCapture(e.pointerId);
+        kick();
       };
 
       const move = (e: PointerEvent) => {
@@ -90,7 +112,7 @@ export function StubChain({ children, className = "" }: { children: ReactNode; c
         let tx = base.x + (e.clientX - from.x) * 0.6;
         const ty = base.y + (e.clientY - from.y) * 0.6;
 
-        // مكان التذكرة لو طبّقنا الإزاحة دي، ونقصّها عشان متخرجش برّه عرض الشاشة
+        // نقصّ الإزاحة عشان التذكرة متخرجش برّه عرض الشاشة
         const limit = document.documentElement.clientWidth;
         const left = rect0.left + (tx - base.x);
         const right = rect0.right + (tx - base.x);
@@ -98,38 +120,39 @@ export function StubChain({ children, className = "" }: { children: ReactNode; c
         else if (right > limit - EDGE) tx -= right - (limit - EDGE);
 
         item.style.translate = `${tx}px ${ty}px`;
+        kick(150);
       };
 
       const up = () => {
+        if (!from) return;
         from = null;
         rect0 = null;
         item.style.transition = "translate .7s cubic-bezier(.2, 1.8, .4, 1)";
         item.style.translate = "0px 0px";
+        kick();
       };
 
-      item.addEventListener("pointerdown", down);
-      item.addEventListener("pointermove", move);
-      item.addEventListener("pointerup", up);
-      item.addEventListener("pointercancel", up);
-      return () => {
-        item.removeEventListener("pointerdown", down);
-        item.removeEventListener("pointermove", move);
-        item.removeEventListener("pointerup", up);
-        item.removeEventListener("pointercancel", up);
-      };
+      item.addEventListener("pointerdown", down, { signal });
+      item.addEventListener("pointermove", move, { signal });
+      item.addEventListener("pointerup", up, { signal });
+      item.addEventListener("pointercancel", up, { signal });
+      // الـ hover بيلف التذكرة (والنقط جواها)، فالخيط لازم يلحقها
+      item.addEventListener("pointerenter", () => kick(), { signal });
+      item.addEventListener("pointerleave", () => kick(), { signal });
     });
 
     return () => {
+      alive = false;
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      cleanups.forEach((fn) => fn());
+      resize.disconnect();
+      ac.abort();
     };
   }, []);
 
   return (
     <div ref={board} className={`relative isolate ${className}`}>
       <svg ref={svg} aria-hidden className="pointer-events-none absolute inset-0 -z-10 size-full overflow-visible text-terra">
-        {[0, 1].map((i) => (
+        {Array.from({ length: links }, (_, i) => (
           <g key={i} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <path fill="none" />
             <circle r="6" fill="currentColor" stroke="none" />

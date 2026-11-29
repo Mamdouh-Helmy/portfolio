@@ -43,10 +43,11 @@ export function Hero() {
             <div className="cutout-wrap absolute inset-0 flex items-end justify-center" style={{ clipPath: "inset(-10% -10% 0 -10%)" }}>
               <Image
                 src="/images/hero.webp"
-                unoptimized
                 alt={name}
                 width={1086}
                 height={1448}
+                sizes="(min-width: 1024px) 470px, (min-width: 640px) 420px, 320px"
+                quality={80}
                 priority
                 className="cutout h-auto w-[108%] max-w-none"
               />

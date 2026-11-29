@@ -163,7 +163,8 @@ export class ElasticEngine {
     this.frame = 0;
     if (!this.board) return;
 
-    const dt = Math.min((now - this.lastTime) / 1000, MAX_FRAME);
+    // max(0, ...) لأن timestamp الـ rAF ممكن يبقى أقدم من lastTime في أول frame بعد wake()
+    const dt = Math.max(0, Math.min((now - this.lastTime) / 1000, MAX_FRAME));
     this.lastTime = now;
 
     const probes = this.measure(this.board);
@@ -172,7 +173,8 @@ export class ElasticEngine {
     this.applyTransforms();
     this.cords.forEach((cord) => this.drawCord(cord, probes));
 
-    if (this.isMoving()) this.wake();
+    // نكمّل مباشرة من غير wake() عشان lastTime ميتصفّرش في كل frame
+    if (this.isMoving()) this.frame = requestAnimationFrame(this.tick);
   };
 
   private measure(board: HTMLElement): Map<string, Probe> {
@@ -300,6 +302,9 @@ export class ElasticEngine {
   }
 
   private isMoving() {
-    return Array.from(this.bodies.values()).some((b) => b.dragging || b.pos.x !== 0 || b.pos.y !== 0);
+    for (const body of this.bodies.values()) {
+      if (body.dragging || body.pos.x !== 0 || body.pos.y !== 0) return true;
+    }
+    return false;
   }
 }
