@@ -5,6 +5,7 @@ import { site } from "@/data/site";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { SocialIcon } from "./SocialIcon";
 import { LangSwitch } from "./LangSwitch";
+import { CvButton } from "./CvButton";
 
 const ids = ["home", "about", "services", "projects", "certificates", "contact"] as const;
 const col = "font-note text-xl font-bold text-terra";
@@ -42,7 +43,7 @@ export function Footer() {
           <div><h3 className={col}>{t("more")}</h3><ul className="mt-5 space-y-3 text-sm">
             <li><Link id="certificates" /></li>
             <li><Link id="contact" /></li>
-            <li><a className="hover:text-terra" href={site.cv}>{t("cv")}</a></li></ul></div>
+            <li><CvButton className="cursor-pointer hover:text-terra">{t("cv")}</CvButton></li></ul></div>
           <div><h3 className={col}>{t("social")}</h3><ul className="mt-5 flex flex-wrap gap-2">
             {site.socials.map((s) => <li key={s.id}><a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.id} className="grid size-10 place-items-center rounded-full border border-cream/30 transition-transform hover:-translate-y-1 hover:border-terra hover:text-terra"><SocialIcon id={s.id} /></a></li>)}</ul></div>
           <div><h3 className={col}>{t("language")}</h3><div className="mt-5"><LangSwitch variant="dark" /></div></div>

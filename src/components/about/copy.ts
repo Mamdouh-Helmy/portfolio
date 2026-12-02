@@ -17,7 +17,7 @@ export const copy: Record<"ar" | "en", Copy> = {
   ar: {
     role: "مطوّر Full-stack",
     noteHeader: "اتعرف عليا",
-    noteMe: "ده أنا (تقريباً)",
+    noteMe: "ممدوح",
     quote: "بحب أبني حاجات الناس تحس بيها، مش بس تشوفها.",
     available: "متاح لمشاريع جديدة",
     principlesTitle: "قواعدي في الشغل",
@@ -39,7 +39,7 @@ export const copy: Record<"ar" | "en", Copy> = {
   en: {
     role: "Full-stack developer",
     noteHeader: "meet the maker",
-    noteMe: "that's me (roughly)",
+    noteMe: "Mamdouh",
     quote: "I like building things you feel, not just see.",
     available: "Available for new projects",
     principlesTitle: "My rules",

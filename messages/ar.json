@@ -205,5 +205,14 @@
     "category": "التصنيف",
     "year": "السنة",
     "metrics": "المؤشرات (سطر لكل مؤشر: القيمة | عربي | English)"
+  },
+  "Cv": {
+    "close": "إغلاق",
+    "alt": "معاينة السيرة الذاتية",
+    "kicker": "السيرة الذاتية",
+    "title": "ممدوح مصطفى حلمي",
+    "desc": "مطوّر Full Stack — Next.js و React و Node.js و MongoDB.",
+    "open": "فتح في تبويب جديد",
+    "download": "تحميل PDF"
   }
 }

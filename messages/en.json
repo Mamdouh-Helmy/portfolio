@@ -205,5 +205,14 @@
     "category": "Category",
     "year": "Year",
     "metrics": "Metrics (one per line: value | Arabic | English)"
+  },
+  "Cv": {
+    "close": "Close",
+    "alt": "Résumé preview",
+    "kicker": "Résumé",
+    "title": "Mamdouh Mustafa Helmy",
+    "desc": "Full Stack Developer — Next.js, React, Node.js & MongoDB.",
+    "open": "Open in new tab",
+    "download": "Download PDF"
   }
 }
