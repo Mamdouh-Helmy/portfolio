@@ -13,7 +13,7 @@ export const site = {
     },
     { id: "instagram", href: "https://www.instagram.com/_mamdouh_helmy_/" },
   ],
-  stats: { years: 2, projects: 6, techs: 9 },
+  stats: { years: 3, projects: 7, techs: 12 },
   tools: [
     "Next.js",
     "React",
@@ -23,6 +23,9 @@ export const site = {
     "MongoDB",
     "Node.js",
     "Express",
+    "Nest.js",
+    "SQL",
+    "PostgresQL",
     "GraphQL",
   ],
   certificates: [
